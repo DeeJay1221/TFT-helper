@@ -1,8 +1,10 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
 import { buildBoardConsistencyReport } from '../src/core/state/board-validator'
 import { ShopPurchaseTracker } from '../src/core/state/shop-tracker'
+import { parseArmoryOptionLabels } from '../src/core/vision/ocr-parsers'
 import {
   computeRawRgbaFingerprint,
   isFingerprintSimilar,
@@ -144,6 +146,29 @@ describe('M4 Real 2560x1440 Item Bench, Trait Panel & Shop Vision Regression', (
         const armFrame = new SharpImageFrame(ARMORY_IMG, 2560, 1440)
         const armRaw = await armFrame.cropRawRgba(armoryHdr)
         expect(passesHeaderPreGate(armRaw!.data, armRaw!.width, armRaw!.height, 'armory')).toBe(true)
+
+        // 5. Simulate 1920x1080 resolution by downscaling real 2K capture & verifying full pipeline
+        const img1080 = await sharp(ARMORY_IMG).resize(1920, 1080).png().toBuffer()
+        const frame1080 = new SharpImageFrame(img1080, 1920, 1080)
+        const items1080 = await matcher.scanItemBenchFromFrame(frame1080)
+        expect(items1080.map((m) => m.itemId)).toEqual([
+          'DA_Component_GiantsBelt',
+          'DA_Component_NegatronCloak',
+          'DA_Component_ChainVest'
+        ])
+        const band1080 = await ocr.detectFrameRegion(frame1080, {
+          x: 0.18,
+          y: 0.895,
+          w: 0.64,
+          h: 0.052,
+          anchor: 'bottom-center'
+        })
+        expect(parseArmoryOptionLabels(band1080)).toEqual([
+          '虚空护手',
+          '黎明核心',
+          '斯塔缇克电刃',
+          '智慧末刃'
+        ])
       }
     },
     60_000

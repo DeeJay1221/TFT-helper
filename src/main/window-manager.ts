@@ -216,6 +216,7 @@ export class WindowManager {
   }
 
   getOverlayState(): OverlayState {
+    const anchor = this.getAnchorDipBounds()
     return {
       visible: this.shouldShowOverlay(),
       showStatusPill: this.showStatusPill,
@@ -224,6 +225,7 @@ export class WindowManager {
       targetAttached: this.targetState.attached,
       targetProcessName: this.targetState.processName || this.targetState.processFilter,
       targetCompName: this.targetCompName || undefined,
+      viewportSize: { width: anchor.width, height: anchor.height },
       activeChoice: this.activeChoice,
       regions: this.roiConfig.regions,
       lastToast: this.lastToast || undefined

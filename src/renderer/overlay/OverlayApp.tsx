@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { normToOverlayPct } from '../../shared/geometry'
 import type { OverlayState, RoiRegion } from '../../shared/types'
 import type { ChoiceKind } from '../../shared/vision-types'
 
@@ -11,53 +12,78 @@ interface DemoBadge {
 }
 
 const DEMO_BADGES: DemoBadge[] = [
-  { slotKey: 'augmentSlot1', tier: 'S', avgPlace: '3.85', delta: '▲0.32', deltaPositive: true },
-  { slotKey: 'augmentSlot2', tier: 'A', avgPlace: '4.12', delta: '▲0.08', deltaPositive: true },
-  { slotKey: 'augmentSlot3', tier: 'C', avgPlace: '4.68', delta: '▼0.24', deltaPositive: false }
+  { slotKey: 'augmentBadgeAnchor1', tier: 'S', avgPlace: '3.85', delta: '▲0.32', deltaPositive: true },
+  { slotKey: 'augmentBadgeAnchor2', tier: 'A', avgPlace: '4.12', delta: '▲0.08', deltaPositive: true },
+  { slotKey: 'augmentBadgeAnchor3', tier: 'C', avgPlace: '4.68', delta: '▼0.24', deltaPositive: false }
 ]
 
 function computeSlotPosition(
   kind: ChoiceKind,
   slotIndex: number,
   totalSlots: number,
-  regions: Record<string, RoiRegion>
+  regions: Record<string, RoiRegion>,
+  vw: number,
+  vh: number
 ): { leftPct: number; topPct: number } {
-  // Bottom Armory (Artifact / Radiant / Emblem / Component 2..5 choices)
+  // Bottom Armory (Artifact / Radiant / Emblem / Component 2..5 choices) anchored bottom-center
   if (kind === 'armory') {
-    // Calibrated from 2560x1440 UE armory: symmetric around 50% with 12.6% pitch; top bar sits cleanly at 80.5%
-    const pitch = totalSlots >= 5 ? 11.6 : 12.6
-    const centerPct = 50 + (slotIndex - (totalSlots - 1) / 2) * pitch
+    const pitch = totalSlots >= 5 ? 0.116 : 0.126
+    const centerNormX = 0.5 + (slotIndex - (totalSlots - 1) / 2) * pitch
     const armoryBand = regions.armoryBadgeRow
-    return {
-      leftPct: centerPct,
-      topPct: armoryBand ? armoryBand.y * 100 : 80.5
-    }
+    const pct = normToOverlayPct(
+      {
+        x: centerNormX,
+        y: armoryBand ? armoryBand.y : 0.805,
+        w: 0.01,
+        h: 0.01,
+        anchor: 'bottom-center'
+      },
+      vw,
+      vh
+    )
+    return { leftPct: pct.leftPct, topPct: pct.topPct }
   }
 
   // Augment 3-choice center cards
   if (totalSlots === 3) {
     const anchor = regions[`augmentBadgeAnchor${slotIndex + 1}`]
     if (anchor) {
+      const pct = normToOverlayPct(anchor, vw, vh)
       return {
-        leftPct: (anchor.x + anchor.w / 2) * 100,
-        topPct: anchor.y * 100
+        leftPct: pct.leftPct + pct.widthPct / 2,
+        topPct: pct.topPct
       }
     }
     const r = regions[`augmentSlot${slotIndex + 1}`]
     if (r) {
+      const pct = normToOverlayPct({ ...r, y: Math.max(0.03, r.y - 0.045) }, vw, vh)
       return {
-        leftPct: (r.x + r.w / 2) * 100,
-        topPct: Math.max(0.03, r.y - 0.045) * 100
+        leftPct: pct.leftPct + pct.widthPct / 2,
+        topPct: pct.topPct
       }
     }
   }
 
-  const box = regions.augmentCards ?? { x: 0.18, y: 0.245, w: 0.64, h: 0.515 }
-  const step = box.w / Math.max(1, totalSlots)
-  return {
-    leftPct: (box.x + step * (slotIndex + 0.5)) * 100,
-    topPct: Math.max(0.03, box.y - 0.035) * 100
+  const box = regions.augmentCards ?? {
+    x: 0.18,
+    y: 0.245,
+    w: 0.64,
+    h: 0.515,
+    anchor: 'center' as const
   }
+  const step = box.w / Math.max(1, totalSlots)
+  const pct = normToOverlayPct(
+    {
+      x: box.x + step * (slotIndex + 0.5),
+      y: Math.max(0.03, box.y - 0.035),
+      w: 0.01,
+      h: 0.01,
+      anchor: box.anchor ?? 'center'
+    },
+    vw,
+    vh
+  )
+  return { leftPct: pct.leftPct, topPct: pct.topPct }
 }
 
 export function OverlayApp() {
@@ -81,6 +107,8 @@ export function OverlayApp() {
     return null
   }
 
+  const vw = state.viewportSize?.width || window.innerWidth || 2560
+  const vh = state.viewportSize?.height || window.innerHeight || 1440
   const activeChoice = state.activeChoice
 
   return (
@@ -106,7 +134,9 @@ export function OverlayApp() {
             activeChoice.kind,
             b.slotIndex,
             activeChoice.badges.length,
-            state.regions
+            state.regions,
+            vw,
+            vh
           )
           const tierLabel =
             b.tier === 'LOW_SAMPLE' ? '低' : b.tier === 'UNRANKED' ? '?' : b.tier
@@ -145,15 +175,14 @@ export function OverlayApp() {
         DEMO_BADGES.map((badge) => {
           const region = state.regions[badge.slotKey]
           if (!region) return null
-          const centerX = (region.x + region.w / 2) * 100
-          const topY = Math.max(0.03, region.y - 0.042) * 100
+          const pct = normToOverlayPct(region, vw, vh)
           return (
             <div
               key={badge.slotKey}
               className="augment-badge"
               style={{
-                left: `${centerX}%`,
-                top: `${topY}%`
+                left: `${pct.leftPct + pct.widthPct / 2}%`,
+                top: `${pct.topPct}%`
               }}
             >
               <span className={`tier-chip tier-${badge.tier}`}>{badge.tier}</span>
@@ -168,22 +197,25 @@ export function OverlayApp() {
 
       {/* ROI Debug Bounding Boxes */}
       {state.showRoiDebug &&
-        Object.entries(state.regions).map(([key, r]) => (
-          <div
-            key={key}
-            className="roi-box"
-            style={{
-              left: `${r.x * 100}%`,
-              top: `${r.y * 100}%`,
-              width: `${r.w * 100}%`,
-              height: `${r.h * 100}%`
-            }}
-          >
-            <span className="roi-label">
-              {r.label} ({key})
-            </span>
-          </div>
-        ))}
+        Object.entries(state.regions).map(([key, r]) => {
+          const pct = normToOverlayPct(r, vw, vh)
+          return (
+            <div
+              key={key}
+              className="roi-box"
+              style={{
+                left: `${pct.leftPct}%`,
+                top: `${pct.topPct}%`,
+                width: `${pct.widthPct}%`,
+                height: `${pct.heightPct}%`
+              }}
+            >
+              <span className="roi-label">
+                {r.label} ({key})
+              </span>
+            </div>
+          )
+        })}
     </div>
   )
 }

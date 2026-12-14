@@ -1,8 +1,8 @@
 {
   "name": "tft-helper",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
-  "description": "云顶之弈 S19 纯视觉只读辅助插件（M0 技术验证）",
+  "description": "云顶之弈 S19 纯视觉只读辅助插件（全分辨率锚点适配）",
   "main": "./out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev -- --no-sandbox --user-data-dir=.user-data",

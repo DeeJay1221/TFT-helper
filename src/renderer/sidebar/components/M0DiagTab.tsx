@@ -316,7 +316,7 @@ export function M0DiagTab({ state }: M0DiagTabProps) {
             }
           />
           <span>
-            显示 2560×1440 ROI 调试框 (<kbd>Ctrl+Shift+D</kbd>)
+            显示全分辨率锚点 ROI 调试框 (<kbd>Ctrl+Shift+D</kbd>)
           </span>
         </label>
         <label className="toggle-row">

@@ -60,6 +60,7 @@ export class OcrService {
 
   /**
    * Runs OCR directly on an already-cropped small PNG buffer (zero full-frame decode).
+   * Automatically upscales tiny crops (height < 42px, e.g. on 1080p screens) by 1.5x for higher OCR accuracy.
    */
   async detectPngBufferWithBoxes(
     pngBuffer: Buffer,
@@ -70,7 +71,18 @@ export class OcrService {
     mkdirSync(this.tempDir, { recursive: true })
     const tmpPath = join(this.tempDir, `tft_ocr_${process.pid}_${++this.seq}.png`)
     try {
-      writeFileSync(tmpPath, pngBuffer)
+      let effectiveW = cropWidth
+      let effectiveH = cropHeight
+      if (cropHeight > 0 && cropHeight < 42) {
+        effectiveW = Math.round(cropWidth * 1.5)
+        effectiveH = Math.round(cropHeight * 1.5)
+        await sharp(pngBuffer)
+          .resize(effectiveW, effectiveH, { kernel: sharp.kernel.lanczos3 })
+          .png({ compressionLevel: 1 })
+          .toFile(tmpPath)
+      } else {
+        writeFileSync(tmpPath, pngBuffer)
+      }
       const raw = await ocr.detect(tmpPath)
       const list = Array.isArray(raw) ? raw : (raw?.texts ?? [])
       const out: OcrBoxLine[] = []
@@ -83,8 +95,8 @@ export class OcrService {
         if (pts && pts.length > 0) {
           const xs = pts.map((p) => p[0])
           const ys = pts.map((p) => p[1])
-          relX = (Math.min(...xs) + Math.max(...xs)) / 2 / Math.max(1, cropWidth)
-          relY = (Math.min(...ys) + Math.max(...ys)) / 2 / Math.max(1, cropHeight)
+          relX = (Math.min(...xs) + Math.max(...xs)) / 2 / Math.max(1, effectiveW)
+          relY = (Math.min(...ys) + Math.max(...ys)) / 2 / Math.max(1, effectiveH)
         }
         out.push({
           text,

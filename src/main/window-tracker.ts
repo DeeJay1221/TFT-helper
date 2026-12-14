@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events'
 import { Window } from 'node-screenshots'
 import type { TargetWindowState, WindowSummary } from '../shared/types'
-import { resolveProcessImage } from './win32-process'
+import { resolveProcessImage, resolveWindowClientBounds } from './win32-process'
 
 const DEFAULT_PROCESS_FILTER = 'TFTTencentClient-Win64-Shipping.exe'
 const POLL_INTERVAL_MS = 500
@@ -168,6 +168,8 @@ export class WindowTracker extends EventEmitter {
           const area = Math.max(0, width) * Math.max(0, height)
           if (area > bestArea) {
             bestArea = area
+            const hwnd = win.id()
+            const clientBounds = !isMinimized ? resolveWindowClientBounds(hwnd) : null
             bestMatch = {
               attached: true,
               processFilter: this.processFilter,
@@ -178,8 +180,8 @@ export class WindowTracker extends EventEmitter {
               appName,
               title: title.trim(),
               pid,
-              hwnd: win.id(),
-              physicalBounds: {
+              hwnd,
+              physicalBounds: clientBounds ?? {
                 x: win.x(),
                 y: win.y(),
                 width,

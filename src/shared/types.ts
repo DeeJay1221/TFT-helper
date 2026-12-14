@@ -9,11 +9,21 @@ export type RankPreset =
   | 'DIAMOND_PLUS'
   | 'MASTER_PLUS'
 
+export type AnchorMode =
+  | 'center'
+  | 'top-center'
+  | 'bottom-center'
+  | 'left-center'
+  | 'right-center'
+  | 'stretch'
+
 export interface NormRect {
   x: number
   y: number
   w: number
   h: number
+  /** Layout anchor for non-16:9 aspect ratios (21:9 ultrawide, 16:10 laptops). Defaults to 'center'. */
+  anchor?: AnchorMode
 }
 
 export interface PixelRect {
@@ -118,6 +128,7 @@ export interface OverlayState {
   targetAttached: boolean
   targetProcessName: string
   targetCompName?: string
+  viewportSize: { width: number; height: number }
   activeChoice: ActiveChoiceOverlay | null
   regions: Record<string, RoiRegion>
   lastToast?: string

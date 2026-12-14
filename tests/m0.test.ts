@@ -4,7 +4,7 @@ import { Monitor, Window } from 'node-screenshots'
 import { describe, expect, it } from 'vitest'
 import { resolveProcessImage } from '../src/main/win32-process'
 import { analyzePixelBuffer } from '../src/shared/frame-analysis'
-import { clampCropRect, normToPixel, pixelToNorm, validateRoiConfig } from '../src/shared/geometry'
+import { clampCropRect, normToOverlayPct, normToPixel, pixelToNorm, validateRoiConfig } from '../src/shared/geometry'
 import type { RoiConfig, UnlocksConfig } from '../src/shared/types'
 
 const CONFIG_DIR = resolve(__dirname, '../config')
@@ -46,11 +46,32 @@ describe('M0 Config Validation', () => {
 })
 
 describe('Geometry & Frame Diagnostics', () => {
-  it('converts normalized and pixel coordinates accurately', () => {
+  it('converts normalized and pixel coordinates accurately across 16:9, 21:9, and 16:10', () => {
+    // 16:9 (2560x1440 & 1920x1080)
     const px = normToPixel({ x: 0.5, y: 0.25, w: 0.25, h: 0.5 }, 2560, 1440)
     expect(px).toEqual({ x: 1280, y: 360, width: 640, height: 720 })
     const norm = pixelToNorm(px, 2560, 1440)
     expect(norm).toEqual({ x: 0.5, y: 0.25, w: 0.25, h: 0.5 })
+
+    const px1080 = normToPixel({ x: 0.5, y: 0.25, w: 0.25, h: 0.5, anchor: 'center' }, 1920, 1080)
+    expect(px1080).toEqual({ x: 960, y: 270, width: 480, height: 540 })
+
+    // 21:9 ultrawide (3440x1440): refW=2560, refH=1440, offsetX=440
+    const center21 = normToPixel({ x: 0.5, y: 0.5, w: 0.1, h: 0.1, anchor: 'center' }, 3440, 1440)
+    expect(center21).toEqual({ x: 1720, y: 720, width: 256, height: 144 })
+    const left21 = normToPixel({ x: 0.01, y: 0.25, w: 0.02, h: 0.5, anchor: 'left-center' }, 3440, 1440)
+    expect(left21).toEqual({ x: 26, y: 360, width: 51, height: 720 })
+
+    // 16:10 laptop (2560x1600): refW=2560, refH=1440, offsetY=80
+    const top1610 = normToPixel({ x: 0.4, y: 0.01, w: 0.05, h: 0.03, anchor: 'top-center' }, 2560, 1600)
+    expect(top1610.y).toBe(14) // pinned to top edge
+    const bottom1610 = normToPixel({ x: 0.5, y: 0.9, w: 0.2, h: 0.05, anchor: 'bottom-center' }, 2560, 1600)
+    expect(bottom1610.y).toBe(1456) // 1600 - 0.1 * 1440 = 1456, pinned to bottom edge
+    const center1610 = normToPixel({ x: 0.5, y: 0.5, w: 0.1, h: 0.1, anchor: 'center' }, 2560, 1600)
+    expect(center1610.y).toBe(800) // centered vertically
+
+    const pct = normToOverlayPct({ x: 0.5, y: 0.5, w: 0.1, h: 0.1, anchor: 'center' }, 3440, 1440)
+    expect(pct.leftPct).toBeCloseTo(50, 1)
   })
 
   it('clamps crop rect within image dimensions', () => {

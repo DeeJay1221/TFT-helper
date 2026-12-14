@@ -12,8 +12,8 @@ import {
   parseTraitRowsWithBoxes
 } from '../core/vision/ocr-parsers'
 import type { DataSnapshot } from '../shared/data-types'
-import { clampCropRect } from '../shared/geometry'
-import type { RoiConfig, TargetWindowState } from '../shared/types'
+import { clampCropRect, computeReferenceCanvas } from '../shared/geometry'
+import type { NormRect, RoiConfig, TargetWindowState } from '../shared/types'
 import type {
   ActiveChoiceOverlay,
   ChoiceKind,
@@ -57,15 +57,29 @@ export interface VisionServiceDeps {
 
 const POLL_INTERVAL_MS = 950
 
-const TRAIT_HEX_STRIP_NORM = {
+const TRAIT_HEX_STRIP_NORM: NormRect = {
   x: 0.036,
   y: 0.24,
   w: 0.017,
-  h: 0.4456 // 8 * 0.0512 pitch + 0.036 icon height
+  h: 0.4456, // 8 * 0.0512 pitch + 0.036 icon height
+  anchor: 'left-center'
 }
 
-const TRAIT_PANEL_NORM = { x: 0.033, y: 0.232, w: 0.088, h: 0.49 }
-const SHOP_STRIP_NORM = { x: 0.281, y: 0.958, w: 0.531, h: 0.034 }
+const TRAIT_PANEL_NORM: NormRect = {
+  x: 0.033,
+  y: 0.232,
+  w: 0.088,
+  h: 0.49,
+  anchor: 'left-center'
+}
+
+const SHOP_STRIP_NORM: NormRect = {
+  x: 0.281,
+  y: 0.958,
+  w: 0.531,
+  h: 0.034,
+  anchor: 'bottom-center'
+}
 
 /**
  * Zero-PNG hex-icon brightness/chroma detector on raw RGBA strip (<0.5ms!).
@@ -76,8 +90,9 @@ export async function detectTraitRowIconActiveFlagsFromFrame(
   const raw = await frame.cropRawRgba(TRAIT_HEX_STRIP_NORM)
   if (!raw) return new Array(9).fill(false)
 
-  const iconH = Math.max(8, Math.round(0.036 * frame.height))
-  const pitchH = Math.round(0.0512 * frame.height)
+  const { refH } = computeReferenceCanvas(frame.width, frame.height)
+  const iconH = Math.max(8, Math.round(0.036 * refH))
+  const pitchH = Math.round(0.0512 * refH)
   const flags: boolean[] = []
 
   for (let i = 0; i < 9; i++) {
@@ -146,11 +161,12 @@ export async function scanShopSlotsFromFrame(
   const slots: Array<string | null> = [null, null, null, null, null]
 
   for (let i = 0; i < 5; i++) {
-    const slotRegion = {
+    const slotRegion: NormRect = {
       x: 0.281 + 0.004 + i * 0.1062,
       y: 0.958,
       w: 0.072,
-      h: 0.034
+      h: 0.034,
+      anchor: 'bottom-center'
     }
     const raw = await frame.cropRawRgba(slotRegion)
     if (!raw) continue
@@ -568,11 +584,12 @@ export class VisionService {
         const benchFp = computeRawRgbaFingerprint(rawBench.data, rawBench.width, rawBench.height, 6, 30)
         if (!isFingerprintSimilar(benchFp, this.lastItemBenchFp, 0.02)) {
           this.lastItemBenchFp = benchFp
+          const { refH } = computeReferenceCanvas(frame.width, frame.height)
           const matches = this.deps.itemMatcher.scanItemBenchFromRawStrip(
             rawBench.data,
             rawBench.width,
             rawBench.height,
-            frame.height
+            refH
           )
           update.benchItemIds = matches.map((m) => m.itemId)
           hasUpdate = true

@@ -2,6 +2,8 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import sharp from 'sharp'
 import type { DataSnapshot, ItemMeta } from '../shared/data-types'
+import { computeReferenceCanvas } from '../shared/geometry'
+import type { NormRect } from '../shared/types'
 import { SharpImageFrame, type FrameAccessor } from './frame-accessor'
 
 const TEMPLATE_SIZE = 24
@@ -26,11 +28,12 @@ export type FetchBinaryLike = (
   url: string
 ) => Promise<{ ok: boolean; arrayBuffer(): Promise<ArrayBuffer> }>
 
-export const ITEM_BENCH_STRIP_NORM = {
+export const ITEM_BENCH_STRIP_NORM: NormRect = {
   x: 0.00703,
   y: 0.2451,
   w: 0.01953,
-  h: 0.48472 // 9 * 0.05 pitch + 0.03472 slot height
+  h: 0.48472, // 9 * 0.05 pitch + 0.03472 slot height
+  anchor: 'left-center'
 }
 
 /**
@@ -323,7 +326,8 @@ export class ItemIconMatcher {
     if (this.templates.length === 0) return []
     const raw = await frame.cropRawRgba(ITEM_BENCH_STRIP_NORM)
     if (!raw) return []
-    return this.scanItemBenchFromRawStrip(raw.data, raw.width, raw.height, frame.height, minScore)
+    const { refH } = computeReferenceCanvas(frame.width, frame.height)
+    return this.scanItemBenchFromRawStrip(raw.data, raw.width, raw.height, refH, minScore)
   }
 
   async scanItemBench(
