@@ -1,0 +1,29 @@
+{
+  "version": "1.0.0",
+  "dataFilter": {
+    "queue": 1100,
+    "ranks": [
+      "PLATINUM",
+      "EMERALD",
+      "DIAMOND",
+      "MASTER",
+      "GRANDMASTER",
+      "CHALLENGER"
+    ],
+    "days": 3,
+    "patch": "current",
+    "fallbackToPreviousPatchMinGames": 50000,
+    "refreshIntervalHours": 6
+  },
+  "tiering": {
+    "method": "percentile",
+    "minSampleSize": 500,
+    "cutoffs": {
+      "S": 0.1,
+      "A": 0.3,
+      "B": 0.7,
+      "C": 0.9,
+      "D": 1.0
+    }
+  }
+}

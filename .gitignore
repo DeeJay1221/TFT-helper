@@ -1,0 +1,12 @@
+node_modules/
+out/
+dist/
+captures/
+cache/
+.user-data/
+.tmp-ocr/
+_cdragon_probe.json
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

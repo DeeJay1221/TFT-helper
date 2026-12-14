@@ -1,0 +1,15 @@
+{
+  "version": "1.0.0",
+  "set": "TFTSet19",
+  "note": "Overrides for non-unique vs unique trait classification and missing minUnits used by the Smeech 9-trait solver.",
+  "forceNonUnique": [
+    "心之钢",
+    "R&B",
+    "合奏"
+  ],
+  "forceUnique": [],
+  "minUnitsOverrides": {
+    "DA_OceanSong19": 3
+  },
+  "ensembleTraitName": "合奏"
+}

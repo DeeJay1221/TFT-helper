@@ -1,0 +1,204 @@
+{
+  "version": "1.0.0",
+  "set": "TFTSet19",
+  "champions": [
+    {
+      "name": "可酷伯",
+      "minLevel": null,
+      "conditionText": "2星【吉格斯】携带着1件装备。",
+      "solverEnabled": false
+    },
+    {
+      "name": "小炮",
+      "minLevel": null,
+      "conditionText": "在激活【高能流行】的情况下达成5次击杀。",
+      "solverEnabled": false
+    },
+    {
+      "name": "璐璐",
+      "minLevel": null,
+      "conditionText": "使你的【高能流行】弈子在该羁绊激活时施放10次技能。",
+      "solverEnabled": false
+    },
+    {
+      "name": "艾希",
+      "minLevel": null,
+      "conditionText": "1个【海之歌】弈子携带着2件装备。",
+      "solverEnabled": false
+    },
+    {
+      "name": "莎弥拉",
+      "minLevel": null,
+      "conditionText": "2件装备配备在1个【古典乐】、【非主流】或【花式射手】弈子身上。",
+      "solverEnabled": false
+    },
+    {
+      "name": "萨勒芬妮",
+      "minLevel": null,
+      "conditionText": "在第2阶段选秀前刷新4次。",
+      "solverEnabled": false
+    },
+    {
+      "name": "伊芙琳",
+      "minLevel": null,
+      "conditionText": "3个不同的【K/DA】或【非主流】弈子。",
+      "solverEnabled": false
+    },
+    {
+      "name": "提伯斯",
+      "minLevel": null,
+      "conditionText": "2星【安妮】携带着1件装备。",
+      "solverEnabled": false
+    },
+    {
+      "name": "亚索",
+      "minLevel": 7,
+      "conditionText": "达到7级后，6独特星级总数的【真实伤害】或【舞者】弈子。",
+      "solverEnabled": false
+    },
+    {
+      "name": "凯尔",
+      "minLevel": 7,
+      "conditionText": "达到7级后，4个不同的【五杀乐队】或【迅击鼓手】弈子。",
+      "solverEnabled": false
+    },
+    {
+      "name": "孙悟空",
+      "minLevel": null,
+      "conditionText": "在登场了【霞】的状态下，友军们造成25000伤害。",
+      "solverEnabled": false
+    },
+    {
+      "name": "扎克",
+      "minLevel": 7,
+      "conditionText": "达到7级后，5个不同的【海之歌】或【主宰】弈子。",
+      "solverEnabled": false
+    },
+    {
+      "name": "拉露恩",
+      "minLevel": 7,
+      "conditionText": "达到7级后，4个不同的【心之钢】或【天才】弈子。",
+      "solverEnabled": false
+    },
+    {
+      "name": "薇恩",
+      "minLevel": 7,
+      "conditionText": "达到7级后，5独特星级总数的【摇滚恶魔】或【花式射手】。",
+      "solverEnabled": false
+    },
+    {
+      "name": "金克丝",
+      "minLevel": 7,
+      "conditionText": "达到7级后，3件装备配备在1个【离子火花】或【音乐制作人】弈子身上。",
+      "solverEnabled": false
+    },
+    {
+      "name": "锤石",
+      "minLevel": null,
+      "conditionText": "敌人因【古典乐】而【沉醉】275秒。",
+      "solverEnabled": false
+    },
+    {
+      "name": "阿利斯塔",
+      "minLevel": 7,
+      "conditionText": "达到7级后，1件【锁子甲】配备给1个术师或射手弈子。",
+      "solverEnabled": false
+    },
+    {
+      "name": "厄斐琉斯",
+      "minLevel": 8,
+      "conditionText": "达到8级后，上阵2星【拉露恩】或【永恩】。",
+      "solverEnabled": false
+    },
+    {
+      "name": "塔莉垭",
+      "minLevel": null,
+      "conditionText": "每个费用的1个弈子在开战时位于【海之歌】格子内。",
+      "solverEnabled": false
+    },
+    {
+      "name": "弗拉基米尔",
+      "minLevel": 8,
+      "conditionText": "达到8级后，仅1个弈子处在战场的前两排。",
+      "solverEnabled": false
+    },
+    {
+      "name": "提莫",
+      "minLevel": null,
+      "conditionText": "收集900 来自【高能流行】的【热度】。",
+      "solverEnabled": false
+    },
+    {
+      "name": "李青",
+      "minLevel": null,
+      "conditionText": "在登场了【霞】的状态下造成40玩家伤害。",
+      "solverEnabled": false
+    },
+    {
+      "name": "格温",
+      "minLevel": null,
+      "conditionText": "【离子火花粉丝】热情应援250次。",
+      "solverEnabled": false
+    },
+    {
+      "name": "派克",
+      "minLevel": 7,
+      "conditionText": "达到7级后，战斗结束时拥有85或更多金币。",
+      "solverEnabled": false
+    },
+    {
+      "name": "铁男",
+      "minLevel": null,
+      "conditionText": "9独特星级总数的【五杀乐队】。",
+      "solverEnabled": false
+    },
+    {
+      "name": "迪娜",
+      "minLevel": null,
+      "conditionText": "在登场了【霞】的状态下赚取25利息。",
+      "solverEnabled": false
+    },
+    {
+      "name": "K/DA阿卡丽",
+      "minLevel": null,
+      "conditionText": "尚未解锁阿卡丽（真实伤害）时，不同的【K/DA】弈子的总星级达到12星。",
+      "solverEnabled": false
+    },
+    {
+      "name": "真实伤害阿卡丽",
+      "minLevel": null,
+      "conditionText": "赚取320 来自【真实伤害】的【珠光贵气】，且未解锁【阿卡丽(K/DA)】。",
+      "solverEnabled": false
+    },
+    {
+      "name": "史密奇",
+      "minLevel": 9,
+      "conditionText": "达到9级后，激活9个及以上的非单人羁绊。",
+      "solverEnabled": true,
+      "solverRule": {
+        "type": "min_active_non_unique_traits",
+        "minLevel": 9,
+        "minTraits": 9,
+        "boardSizes": [7, 8, 9]
+      }
+    },
+    {
+      "name": "洛",
+      "minLevel": 8,
+      "conditionText": "达到8级后，连续获胜4场，并连续落败3场。",
+      "solverEnabled": false
+    },
+    {
+      "name": "纳什男爵",
+      "minLevel": null,
+      "conditionText": "集齐男爵乐团的5名成员，并使用你最强大的那个【玛尔扎哈】造成60000伤害。",
+      "solverEnabled": false
+    },
+    {
+      "name": "娑娜",
+      "minLevel": 10,
+      "conditionText": "达到10级后，【合奏】弈子在玩家对战期间【灵光一闪】20次。",
+      "solverEnabled": false
+    }
+  ]
+}

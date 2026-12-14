@@ -1,0 +1,30 @@
+appId: com.local.tft-helper
+productName: TFT Helper
+directories:
+  buildResources: build
+  output: dist
+asar: false
+npmRebuild: false
+nodeGypRebuild: false
+buildDependenciesFromSource: false
+files:
+  - out/**/*
+  - package.json
+  - "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,readme}"
+  - "!**/node_modules/*/{test,__tests__,tests,powered-test,example,examples}"
+  - "!**/node_modules/.cache"
+extraResources:
+  - from: config
+    to: config
+  - from: cache/snapshot-v1.json
+    to: seed-cache/snapshot-v1.json
+win:
+  icon: build/icon.ico
+  executableName: TFT Helper
+  signAndEditExecutable: false
+  target:
+    - target: dir
+      arch:
+        - x64
+portable:
+  artifactName: TFT-Helper-${version}-portable.exe

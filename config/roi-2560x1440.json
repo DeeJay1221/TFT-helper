@@ -1,0 +1,137 @@
+{
+  "version": "1.2.0",
+  "baseResolution": {
+    "width": 2560,
+    "height": 1440
+  },
+  "calibrated": true,
+  "note": "Calibrated from live UE TFT (TFTTencentClient-Win64-Shipping.exe) 2560x1440 borderless screenshots (prep, augment, armory, ensemble).",
+  "regions": {
+    "stageRound": {
+      "label": "阶段回合",
+      "x": 0.382,
+      "y": 0.004,
+      "w": 0.044,
+      "h": 0.028
+    },
+    "playerLevel": {
+      "label": "当前等级",
+      "x": 0.175,
+      "y": 0.812,
+      "w": 0.045,
+      "h": 0.036
+    },
+    "playerGold": {
+      "label": "当前金币",
+      "x": 0.512,
+      "y": 0.814,
+      "w": 0.045,
+      "h": 0.034
+    },
+    "itemBench": {
+      "label": "左侧装备栏",
+      "x": 0.002,
+      "y": 0.228,
+      "w": 0.033,
+      "h": 0.525
+    },
+    "traitPanel": {
+      "label": "左侧羁绊栏",
+      "x": 0.034,
+      "y": 0.236,
+      "w": 0.088,
+      "h": 0.48
+    },
+    "shopSlots": {
+      "label": "商店5卡名条",
+      "x": 0.281,
+      "y": 0.96,
+      "w": 0.531,
+      "h": 0.034
+    },
+    "choiceHeader": {
+      "label": "选择界面标题(选择一个)",
+      "x": 0.445,
+      "y": 0.158,
+      "w": 0.11,
+      "h": 0.056
+    },
+    "augmentCards": {
+      "label": "强化符文3选1整区",
+      "x": 0.18,
+      "y": 0.245,
+      "w": 0.64,
+      "h": 0.515
+    },
+    "augmentSlot1": {
+      "label": "符文1标题区",
+      "x": 0.205,
+      "y": 0.484,
+      "w": 0.142,
+      "h": 0.044
+    },
+    "augmentSlot2": {
+      "label": "符文2标题区",
+      "x": 0.429,
+      "y": 0.484,
+      "w": 0.142,
+      "h": 0.044
+    },
+    "augmentSlot3": {
+      "label": "符文3标题区",
+      "x": 0.653,
+      "y": 0.484,
+      "w": 0.142,
+      "h": 0.044
+    },
+    "augmentBadgeAnchor1": {
+      "label": "符文1标签锚点",
+      "x": 0.185,
+      "y": 0.212,
+      "w": 0.18,
+      "h": 0.035
+    },
+    "augmentBadgeAnchor2": {
+      "label": "符文2标签锚点",
+      "x": 0.41,
+      "y": 0.212,
+      "w": 0.18,
+      "h": 0.035
+    },
+    "augmentBadgeAnchor3": {
+      "label": "符文3标签锚点",
+      "x": 0.635,
+      "y": 0.212,
+      "w": 0.18,
+      "h": 0.035
+    },
+    "armoryHeader": {
+      "label": "武器库标题(选择一个)",
+      "x": 0.455,
+      "y": 0.764,
+      "w": 0.095,
+      "h": 0.036
+    },
+    "armoryTextBand": {
+      "label": "武器库选项名称带(2-5选1)",
+      "x": 0.18,
+      "y": 0.895,
+      "w": 0.64,
+      "h": 0.052
+    },
+    "armoryBadgeRow": {
+      "label": "武器库评级标签锚点行",
+      "x": 0.18,
+      "y": 0.805,
+      "w": 0.64,
+      "h": 0.032
+    },
+    "ensemblePlannerGrid": {
+      "label": "小队规划器-合奏名单区",
+      "x": 0.20,
+      "y": 0.30,
+      "w": 0.23,
+      "h": 0.40
+    }
+  }
+}
