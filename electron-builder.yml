@@ -18,10 +18,13 @@ extraResources:
     to: config
   - from: cache/snapshot-v1.json
     to: seed-cache/snapshot-v1.json
+  - from: cache/icons/items
+    to: seed-icons/items
 win:
   icon: build/icon.ico
   executableName: TFT Helper
-  signAndEditExecutable: false
+  signAndEditExecutable: true
+  signExecutable: false
   target:
     - target: dir
       arch:

@@ -1,11 +1,16 @@
-import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, cpSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { app } from 'electron'
 import type { TierRulesConfig, TraitOverridesConfig } from '../shared/data-types'
 import type { RoiConfig, UnlocksConfig } from '../shared/types'
 
 export function resolvePortableRoot(): string {
-  return app.isPackaged ? dirname(app.getPath('exe')) : process.cwd()
+  if (!app.isPackaged) return process.cwd()
+  // electron-builder portable target extracts the app to a temp dir on each run;
+  // PORTABLE_EXECUTABLE_DIR points to the folder containing the user's portable .exe.
+  const portableDir = process.env.PORTABLE_EXECUTABLE_DIR
+  if (portableDir) return portableDir
+  return dirname(app.getPath('exe'))
 }
 
 function resolveConfigDir(): string {
@@ -93,5 +98,20 @@ export function resolveItemIconsDir(): string {
     ? resolve(root, 'data', 'cache', 'icons', 'items')
     : resolve(root, 'cache', 'icons', 'items')
   mkdirSync(dir, { recursive: true })
+
+  // Seed bundled offline item icon templates on first packaged launch
+  if (app.isPackaged) {
+    try {
+      if (readdirSync(dir).length === 0) {
+        const seedDir = join(process.resourcesPath ?? '', 'seed-icons', 'items')
+        if (existsSync(seedDir)) {
+          cpSync(seedDir, dir, { recursive: true })
+        }
+      }
+    } catch {
+      // Ignore seed copy failure; icons can still be downloaded outside a match
+    }
+  }
+
   return dir
 }
