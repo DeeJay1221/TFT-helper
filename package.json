@@ -1,6 +1,6 @@
 {
   "name": "tft-helper",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "云顶之弈 S19 纯视觉只读辅助插件（全分辨率锚点适配）",
   "main": "./out/main/index.js",
@@ -9,6 +9,7 @@
     "build": "electron-vite build",
     "start": "electron --no-sandbox --user-data-dir=.user-data .",
     "preview": "electron-vite preview -- --no-sandbox --user-data-dir=.user-data",
+    "seed:cache": "node scripts/seed-cache.mjs",
     "pack:dir": "pnpm build && electron-builder --win --dir",
     "pack:portable": "pnpm build && electron-builder --win portable",
     "typecheck": "tsc --noEmit",

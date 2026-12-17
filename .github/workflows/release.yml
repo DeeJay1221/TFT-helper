@@ -1,0 +1,127 @@
+name: Build and Release Windows
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag name (e.g. v0.1.2; leave empty to use package.json version)'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Resolve release version & tag
+        id: meta
+        shell: pwsh
+        run: |
+          $pkg = Get-Content package.json -Raw | ConvertFrom-Json
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            $tag = $env:GITHUB_REF_NAME
+          } elseif ("${{ inputs.tag }}".Trim()) {
+            $tag = "${{ inputs.tag }}".Trim()
+          } else {
+            $tag = "v$($pkg.version)"
+          }
+          $ver = $tag -replace '^v', ''
+          if ($pkg.version -ne $ver) {
+            node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version=process.argv[1];fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');" $ver
+          }
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          Write-Host "Release tag=$tag version=$ver"
+
+      - name: Typecheck & Unit Tests
+        run: |
+          pnpm typecheck
+          pnpm test
+
+      - name: Seed offline S19 snapshot & item icon templates
+        run: pnpm seed:cache
+
+      - name: Build Windows portable EXE & unpacked dir
+        run: pnpm pack:portable
+
+      - name: Package win-x64 ZIP & generate SHA256SUMS.txt
+        shell: pwsh
+        run: |
+          $ver = "${{ steps.meta.outputs.version }}"
+          $exePath = "dist\TFT-Helper-$ver-portable.exe"
+          $zipPath = "dist\TFT-Helper-$ver-win-x64.zip"
+
+          if (-not (Test-Path $exePath)) {
+            throw "Expected portable exe not found: $exePath"
+          }
+
+          Push-Location "dist\win-unpacked"
+          tar.exe -a -c -f "..\TFT-Helper-$ver-win-x64.zip" *
+          $tarExit = $LASTEXITCODE
+          Pop-Location
+          if ($tarExit -ne 0) { throw "tar failed with $tarExit" }
+
+          $hExe = (Get-FileHash -Algorithm SHA256 $exePath).Hash.ToLower()
+          $hZip = (Get-FileHash -Algorithm SHA256 $zipPath).Hash.ToLower()
+          $sums = "$hExe  TFT-Helper-$ver-portable.exe`n$hZip  TFT-Helper-$ver-win-x64.zip`n"
+          [System.IO.File]::WriteAllText((Resolve-Path 'dist').Path + '\SHA256SUMS.txt', $sums, [System.Text.UTF8Encoding]::new($false))
+
+          $tag = "${{ steps.meta.outputs.tag }}"
+          $fence = '```'
+          $bt = '`'
+          $notes = @(
+            "## TFT Helper $tag",
+            "",
+            "由 GitHub Actions 自动构建发布，已内置最新 S19 离线快照与离线装备图标模板。",
+            "",
+            "### 下载说明",
+            "- **${bt}TFT-Helper-$ver-win-x64.zip${bt}（推荐）**：免安装目录版，解压后双击 ${bt}TFT Helper.exe${bt}，秒启且更新方便。",
+            "- **${bt}TFT-Helper-$ver-portable.exe${bt}**：单文件便携版，双击即用（首次解压约 25–30 秒，数据与日志保存在 exe 同级 ${bt}data/${bt} 目录）。",
+            "- **Windows SmartScreen 提示**：本工具未购买商业代码签名证书，首次运行点击 **「更多信息 → 仍要运行」**（或在文件属性勾选「解除锁定」）即可。",
+            "",
+            "### SHA-256 校验值",
+            $fence,
+            $sums.Trim(),
+            $fence
+          ) -join "`n"
+          [System.IO.File]::WriteAllText((Resolve-Path 'dist').Path + '\RELEASE_NOTES.md', $notes, [System.Text.UTF8Encoding]::new($false))
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: ${{ steps.meta.outputs.tag }} — TFT Helper
+          body_path: dist/RELEASE_NOTES.md
+          generate_release_notes: true
+          files: |
+            dist/TFT-Helper-${{ steps.meta.outputs.version }}-portable.exe
+            dist/TFT-Helper-${{ steps.meta.outputs.version }}-win-x64.zip
+            dist/SHA256SUMS.txt
