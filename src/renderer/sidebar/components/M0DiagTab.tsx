@@ -224,9 +224,27 @@ export function M0DiagTab({ state }: M0DiagTabProps) {
           </button>
         </div>
         <p className="hint-line">
-          局内直接按 <kbd>Ctrl+Shift+S</kbd> 按当前标签截原图；按 <kbd>Ctrl+Shift+E</kbd>{' '}
-          直存「合奏」图。
+          局内按 <kbd>Ctrl+Shift+S</kbd> 存纯净游戏原图（用于 OCR 标定）；按{' '}
+          <kbd>Ctrl+Shift+P</kbd> 存<strong>演示截图（含插件侧边栏与悬浮评级）</strong>用于 README 展示。
         </p>
+
+        <div className="row-inline">
+          <button
+            className="btn-primary"
+            style={{ flex: 1 }}
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true)
+              try {
+                await window.tftApi.captureShowcase()
+              } finally {
+                setBusy(false)
+              }
+            }}
+          >
+            📷 保存 README 演示截图（含插件与评级 · Ctrl+Shift+P）
+          </button>
+        </div>
 
         {state.lastCapture && (
           <div className="preview-box">
@@ -318,6 +336,18 @@ export function M0DiagTab({ state }: M0DiagTabProps) {
           <span>
             显示全分辨率锚点 ROI 调试框 (<kbd>Ctrl+Shift+D</kbd>)
           </span>
+        </label>
+        <label className="toggle-row">
+          <input
+            type="checkbox"
+            checked={state.allowExternalScreenshot}
+            onChange={(e) =>
+              void window.tftApi.setOverlayOptions({
+                allowExternalScreenshot: e.target.checked
+              })
+            }
+          />
+          <span>允许外部工具（PixPin / Win+Shift+S）截到插件（截完建议关回防遮挡 OCR）</span>
         </label>
         <label className="toggle-row">
           <input

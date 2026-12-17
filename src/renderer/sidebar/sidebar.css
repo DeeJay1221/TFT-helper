@@ -718,17 +718,39 @@ button:disabled {
 .hex-board {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 6px 4px;
+  gap: 6px;
+  padding: 6px 4px 8px;
   background: rgba(10, 15, 26, 0.75);
   border-radius: 6px;
 }
 .hex-row {
   display: flex;
+  align-items: flex-start;
   gap: 4px;
 }
 .hex-row-offset {
   padding-left: 24px;
+}
+.hex-slot {
+  position: relative;
+  width: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+.hex-items {
+  margin-top: 2px;
+  display: flex;
+  gap: 1.5px;
+  justify-content: center;
+}
+.hex-item-icon {
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: #0f172a;
 }
 .hex-cell {
   width: 48px;

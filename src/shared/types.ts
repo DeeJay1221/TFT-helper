@@ -98,7 +98,7 @@ export type CaptureEngine =
   | 'native-window'
   | 'native-monitor'
 
-export type CaptureTag = 'verify' | 'prep' | 'augment' | 'armory' | 'ensemble'
+export type CaptureTag = 'verify' | 'prep' | 'augment' | 'armory' | 'ensemble' | 'showcase'
 
 export interface FrameDiagnostics {
   width: number
@@ -140,6 +140,7 @@ export interface SidebarState {
   showStatusPill: boolean
   showDemoBadges: boolean
   showRoiDebug: boolean
+  allowExternalScreenshot: boolean
   targetProcessFilter: string
   selectedTag: CaptureTag
   preferredEngine: CaptureEngine
@@ -189,5 +190,6 @@ export const IPC_CHANNELS = {
   SET_AUTO_VISION: 'tft:set-auto-vision',
   COPY_TEAM_CODE: 'tft:copy-team-code',
   SCAN_ENSEMBLE_NOW: 'tft:scan-ensemble-now',
-  SCAN_PREP_NOW: 'tft:scan-prep-now'
+  SCAN_PREP_NOW: 'tft:scan-prep-now',
+  CAPTURE_SHOWCASE: 'tft:capture-showcase'
 } as const

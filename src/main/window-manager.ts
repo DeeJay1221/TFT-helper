@@ -28,6 +28,7 @@ export class WindowManager {
   private showStatusPill = false
   private showDemoBadges = false
   private showRoiDebug = false
+  private allowExternalScreenshot = false
   private targetCompName = ''
   private activeChoice: ActiveChoiceOverlay | null = null
   private lastToast = ''
@@ -153,6 +154,19 @@ export class WindowManager {
     return this.showRoiDebug
   }
 
+  getAllowExternalScreenshot(): boolean {
+    return this.allowExternalScreenshot
+  }
+
+  setContentProtectionEnabled(enabled: boolean): void {
+    if (this.overlayWin && !this.overlayWin.isDestroyed()) {
+      this.overlayWin.setContentProtection(enabled)
+    }
+    if (this.sidebarWin && !this.sidebarWin.isDestroyed()) {
+      this.sidebarWin.setContentProtection(enabled)
+    }
+  }
+
   toggleSidebar(force?: boolean): boolean {
     this.expanded = typeof force === 'boolean' ? force : !this.expanded
     this.syncLayoutAndVisibility()
@@ -165,6 +179,7 @@ export class WindowManager {
     showDemoBadges?: boolean
     showRoiDebug?: boolean
     keepOverlayInStandby?: boolean
+    allowExternalScreenshot?: boolean
   }): void {
     if (typeof opts.showStatusPill === 'boolean') {
       this.showStatusPill = opts.showStatusPill
@@ -177,6 +192,10 @@ export class WindowManager {
     }
     if (typeof opts.keepOverlayInStandby === 'boolean') {
       this.keepOverlayInStandby = opts.keepOverlayInStandby
+    }
+    if (typeof opts.allowExternalScreenshot === 'boolean') {
+      this.allowExternalScreenshot = opts.allowExternalScreenshot
+      this.setContentProtectionEnabled(!this.allowExternalScreenshot)
     }
     this.syncLayoutAndVisibility()
     this.pushOverlayState()

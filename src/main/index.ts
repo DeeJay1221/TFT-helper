@@ -208,6 +208,7 @@ function buildSidebarState(): SidebarState {
     showStatusPill: windowManager.getShowStatusPill(),
     showDemoBadges: windowManager.getShowDemoBadges(),
     showRoiDebug: windowManager.getShowRoiDebug(),
+    allowExternalScreenshot: windowManager.getAllowExternalScreenshot(),
     targetProcessFilter: tracker.getProcessFilter(),
     selectedTag,
     preferredEngine,
@@ -261,6 +262,32 @@ async function runSingleCapture(
   return result
 }
 
+async function runShowcaseCapture(): Promise<CaptureResult> {
+  const target = tracker.pollNow()
+  windowManager.setContentProtectionEnabled(false)
+  let result: CaptureResult
+  try {
+    // Allow Windows DWM ~160ms to composite Overlay + Sidebar into the screen buffer
+    await new Promise((r) => setTimeout(r, 160))
+    result = await captureService.capture('native-monitor', target, 'showcase', true)
+  } finally {
+    windowManager.setContentProtectionEnabled(!windowManager.getAllowExternalScreenshot())
+  }
+  lastCapture = result
+  if (result.ok && result.diagnostics) {
+    logInfo(
+      `showcase capture ok ${result.diagnostics.width}x${result.diagnostics.height} saved=${result.savedPath}`
+    )
+    windowManager.showToast(
+      `已保存演示截图（含插件界面与评级标签）· ${result.diagnostics.width}×${result.diagnostics.height}`
+    )
+  } else {
+    windowManager.showToast(`演示截图失败：${result.error ?? '未知错误'}`)
+  }
+  broadcastSidebarState()
+  return result
+}
+
 async function runBenchmarkAll(tag: CaptureTag): Promise<CaptureResult[]> {
   const results: CaptureResult[] = []
   for (const engine of ALL_ENGINES) {
@@ -295,8 +322,11 @@ function registerHotkeys(): void {
     windowManager.showToast('已刷新阵容推荐')
     broadcastSidebarState()
   })
+  const okPromo = globalShortcut.register('CommandOrControl+Shift+P', () => {
+    void runShowcaseCapture()
+  })
   logInfo(
-    `hotkeys registered: Alt+Q=${okAltQ} Ctrl+Shift+D=${okDebug} Ctrl+Shift+S=${okSave} Ctrl+Shift+E=${okEns} Ctrl+Shift+R=${okRec}`
+    `hotkeys registered: Alt+Q=${okAltQ} Ctrl+Shift+D=${okDebug} Ctrl+Shift+S=${okSave} Ctrl+Shift+E=${okEns} Ctrl+Shift+R=${okRec} Ctrl+Shift+P=${okPromo}`
   )
 }
 
@@ -315,6 +345,10 @@ function setupTray(): void {
     {
       label: '切换 ROI 调试框 (Ctrl+Shift+D)',
       click: () => windowManager.toggleRoiDebug()
+    },
+    {
+      label: '演示截图（含插件与评级） (Ctrl+Shift+P)',
+      click: () => void runShowcaseCapture()
     },
     {
       label: '打开截图目录',
@@ -349,6 +383,7 @@ function registerIpcHandlers(): void {
         showDemoBadges?: boolean
         showRoiDebug?: boolean
         keepOverlayInStandby?: boolean
+        allowExternalScreenshot?: boolean
       }
     ) => {
       windowManager.setOverlayOptions(opts)
@@ -579,6 +614,10 @@ function registerIpcHandlers(): void {
 
   ipcMain.handle(IPC_CHANNELS.SCAN_PREP_NOW, async () => {
     return await visionService.scanPrepNow()
+  })
+
+  ipcMain.handle(IPC_CHANNELS.CAPTURE_SHOWCASE, async () => {
+    return await runShowcaseCapture()
   })
 }
 

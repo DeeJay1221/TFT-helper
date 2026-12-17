@@ -204,7 +204,9 @@ export function CompDetailView({
           <HexBoard
             positions={detail.positioning}
             champions={snapshot.champions}
+            items={snapshot.items}
             builds={coreBuilds}
+            unitBuilds={detail.unitBuilds}
             star3UnitIds={comp.star3UnitIds}
             star4UnitIds={comp.star4UnitIds}
             selectedUnitId={selectedUnitId}

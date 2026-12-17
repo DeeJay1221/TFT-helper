@@ -25,6 +25,7 @@ export interface TftPreloadApi {
     showDemoBadges?: boolean
     showRoiDebug?: boolean
     keepOverlayInStandby?: boolean
+    allowExternalScreenshot?: boolean
   }): Promise<OverlayState>
   setTargetFilter(filter: string): Promise<TargetWindowState>
   setCapturePrefs(prefs: {
@@ -62,6 +63,7 @@ export interface TftPreloadApi {
   ): Promise<{ ok: boolean; code?: string; count?: number; error?: string }>
   scanEnsembleNow(): Promise<{ ok: boolean; unitIds: string[]; names: string[]; error?: string }>
   scanPrepNow(): Promise<{ ok: boolean; items: number; traits: number; error?: string }>
+  captureShowcase(): Promise<CaptureResult>
 }
 
 const api: TftPreloadApi = {
@@ -102,7 +104,8 @@ const api: TftPreloadApi = {
   copyTeamCode: (unitIds, label) =>
     ipcRenderer.invoke(IPC_CHANNELS.COPY_TEAM_CODE, { unitIds, label }),
   scanEnsembleNow: () => ipcRenderer.invoke(IPC_CHANNELS.SCAN_ENSEMBLE_NOW),
-  scanPrepNow: () => ipcRenderer.invoke(IPC_CHANNELS.SCAN_PREP_NOW)
+  scanPrepNow: () => ipcRenderer.invoke(IPC_CHANNELS.SCAN_PREP_NOW),
+  captureShowcase: () => ipcRenderer.invoke(IPC_CHANNELS.CAPTURE_SHOWCASE)
 }
 
 contextBridge.exposeInMainWorld('tftApi', api)
