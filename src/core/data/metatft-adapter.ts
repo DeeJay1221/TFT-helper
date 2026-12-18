@@ -96,6 +96,7 @@ interface RawLookupFile {
     apiName: string
     name: string
     composition?: string[]
+    desc?: string
   }>
   augments?: Array<{
     apiName: string
@@ -152,6 +153,16 @@ interface RawItemsStatsResponse {
     itemName: string
     places: number[]
   }>
+}
+
+interface RawUnitItemsProcessedResponse {
+  itemNames?: Record<
+    string,
+    {
+      itemName?: string
+      units?: Array<{ unit?: string }>
+    }
+  >
 }
 
 interface RawAugmentsTiersResponse {
@@ -263,23 +274,33 @@ export class MetaTftAdapter implements TftDataAdapter {
     const itemsUrl = (patch: string, days: number) =>
       `${API_BASE}/tft-stat-api/items?queue=${filter.queue}&patch=${encodeURIComponent(patch)}&days=${days}&rank=${encodeURIComponent(rankParam)}`
 
-    const [lookup, compsStatsInitial, itemsStatsInitial, augmentTiersResp, compAugTiersResp] =
-      await Promise.all([
-        fetchJson<RawLookupFile>(
-          this.fetcher,
-          `${DATA_BASE}/lookups/${setName}_latest_zh_cn.json`
-        ),
-        fetchJson<RawCompsStatsResponse>(this.fetcher, statsUrl(filter.patch, filter.days)),
-        fetchJson<RawItemsStatsResponse>(this.fetcher, itemsUrl(filter.patch, filter.days)),
-        fetchJson<RawAugmentsTiersResponse>(
-          this.fetcher,
-          `${API_BASE}/tft-stat-api/augments_tiers`
-        ).catch(() => ({}) as RawAugmentsTiersResponse),
-        fetchJson<RawCompAugmentTiersResponse>(
-          this.fetcher,
-          `${API_BASE}/tft-comps-api/comp_augment_tiers?cluster_id=${clusterGroupId}`
-        ).catch(() => ({}) as RawCompAugmentTiersResponse)
-      ])
+    const [
+      lookup,
+      compsStatsInitial,
+      itemsStatsInitial,
+      augmentTiersResp,
+      compAugTiersResp,
+      unitItemsProcResp
+    ] = await Promise.all([
+      fetchJson<RawLookupFile>(
+        this.fetcher,
+        `${DATA_BASE}/lookups/${setName}_latest_zh_cn.json`
+      ),
+      fetchJson<RawCompsStatsResponse>(this.fetcher, statsUrl(filter.patch, filter.days)),
+      fetchJson<RawItemsStatsResponse>(this.fetcher, itemsUrl(filter.patch, filter.days)),
+      fetchJson<RawAugmentsTiersResponse>(
+        this.fetcher,
+        `${API_BASE}/tft-stat-api/augments_tiers`
+      ).catch(() => ({}) as RawAugmentsTiersResponse),
+      fetchJson<RawCompAugmentTiersResponse>(
+        this.fetcher,
+        `${API_BASE}/tft-comps-api/comp_augment_tiers?cluster_id=${clusterGroupId}`
+      ).catch(() => ({}) as RawCompAugmentTiersResponse),
+      fetchJson<RawUnitItemsProcessedResponse>(
+        this.fetcher,
+        `${API_BASE}/tft-comps-api/unit_items_processed?queue=${filter.queue}`
+      ).catch(() => ({}) as RawUnitItemsProcessedResponse)
+    ])
 
     // 3. Automatic low-sample patch fallback
     let compsStatsResp = compsStatsInitial
@@ -388,7 +409,8 @@ export class MetaTftAdapter implements TftDataAdapter {
         name: it.name || it.apiName,
         category: classifyItemCategory(it.apiName, composition),
         composition,
-        iconUrl: buildItemIconUrl(it.apiName)
+        iconUrl: buildItemIconUrl(it.apiName),
+        desc: stripHtmlTags(it.desc) || undefined
       }
     }
 
@@ -439,11 +461,18 @@ export class MetaTftAdapter implements TftDataAdapter {
         winRate: 0
       }
       const tierInfo = itemTierAssignments.get(id)
+      const rawCarriers = unitItemsProcResp.itemNames?.[id]?.units ?? []
+      const topUnitIds = rawCarriers
+        .map((u) => u.unit)
+        .filter((uid): uid is string => Boolean(uid && champions[uid]))
+        .slice(0, 6)
+
       items[id] = {
         ...meta,
         ...st,
         tier: tierInfo?.tier ?? 'UNRANKED',
-        percentile: tierInfo?.percentile
+        percentile: tierInfo?.percentile,
+        topUnitIds
       }
     }
 

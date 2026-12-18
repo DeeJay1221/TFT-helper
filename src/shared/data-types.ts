@@ -83,6 +83,7 @@ export interface ItemMeta {
   category: ItemCategory
   composition: string[]
   iconUrl: string
+  desc?: string
 }
 
 export interface AugmentMeta {
@@ -99,6 +100,7 @@ export interface AugmentMeta {
 export interface RankedItem extends ItemMeta, PlacementMetrics {
   tier: TierGrade
   percentile?: number
+  topUnitIds?: string[]
 }
 
 export interface RankedAugment extends AugmentMeta {
