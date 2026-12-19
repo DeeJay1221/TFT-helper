@@ -80,12 +80,7 @@ export class SnapshotManager extends EventEmitter {
   async setRankPreset(preset: RankPreset): Promise<SnapshotStatus> {
     if (preset === this.rankPreset) return this.getStatus()
     this.rankPreset = preset
-    if (!this.deps.isInMatch()) {
-      await this.refresh(true)
-    } else {
-      this.lastError = '对局中禁止联网刷新，对局结束后将按新段位更新'
-      this.emit('updated', this.getStatus())
-    }
+    await this.refresh(true)
     return this.getStatus()
   }
 
@@ -99,9 +94,8 @@ export class SnapshotManager extends EventEmitter {
 
   async refresh(force = true): Promise<DataSnapshot | null> {
     if (this.activeRefresh) return this.activeRefresh
-    if (this.deps.isInMatch()) {
-      this.lastError = '对局进行中（已锁定离线快照，零网络请求）'
-      this.emit('updated', this.getStatus())
+    // Only skip automatic background refreshes during a match; manual user clicks (force=true) always proceed
+    if (!force && this.deps.isInMatch()) {
       return this.deps.store.getSnapshot()
     }
     if (!force && !this.deps.store.isStale(this.deps.tierRules.dataFilter.refreshIntervalHours)) {
@@ -149,13 +143,9 @@ export class SnapshotManager extends EventEmitter {
     const snap = this.deps.store.getSnapshot()
     if (!snap) return null
     const cached = snap.compDetails[compClusterId]
-    // Use cache immediately if it already includes itemStats & unitBuilds, or if currently in a match
-    if (cached && ((cached.itemStats && cached.unitBuilds) || this.deps.isInMatch())) {
+    if (cached && cached.itemStats && cached.unitBuilds) {
       return cached
     }
-
-    // Strictly zero network requests during a match
-    if (this.deps.isInMatch()) return cached ?? null
 
     const comp = snap.comps.find((c) => c.clusterId === compClusterId)
     if (!comp) return cached ?? null
