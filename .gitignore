@@ -6,6 +6,20 @@ cache/
 .user-data/
 .tmp-ocr/
 _cdragon_probe.json
+# Local S19 video prototype experiment (copyrighted video frames / derived datasets / models)
+/s19介绍视频.mp4
+/vision-prototype/frames/
+/vision-prototype/frames2s/
+/vision-prototype/unit-crops*/
+/vision-prototype/icon-crops/
+/vision-prototype/champion-icons/
+/vision-prototype/models/
+/vision-prototype/tmp-crops/
+/vision-prototype/templates/
+/vision-prototype/results/
+/vision-prototype/*.jpg
+/vision-prototype/*.png
+/vision-prototype/*.json
 *.log
 *.tmp
 .DS_Store
